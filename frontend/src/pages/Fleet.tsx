@@ -117,7 +117,7 @@ export default function FleetPage() {
               year={<BudgetBlock bare series={blocks.series} depots={blocks.depots} unknown={blocks.unknown} moreDepots={blocks.moreDepots} stale={blocks.stale} />}
               byClass={<TimelineBlock bare classes={blocks.classes} labels={blocks.series.labels} done={blocks.classesDone} total={blocks.classes.length} stale={blocks.stale} />} />
             <HealthCard fleet={fleet} rows={rows} band={band} onBand={setBand} loading={blocks.main.isPending} />
-            <RangeCard fleet={fleet} rows={rows} ranges={range.ranges} series={blocks.series} done={range.done} total={range.total} filter={rangeFilter} onFilter={setRangeFilter} />
+            <RangeCard fleet={fleet} rows={rows} ranges={range.ranges} done={range.done} total={range.total} filter={rangeFilter} onFilter={setRangeFilter} />
             {blocks.forecast && <MoneyBlock rows={rows} forecast={blocks.forecast} stale={blocks.stale} />}
             <FleetLevers fleet={fleet} ready={!blocks.stale && blocks.classesDone === blocks.classes.length} />
           </>

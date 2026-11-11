@@ -170,14 +170,14 @@ describe('Fleet page: the forecast blocks', () => {
     const sec = await screen.findByRole('region', { name: 'Will each bus still cover its route?' })
     await waitFor(() => expect(within(sec).queryByRole('status')).not.toBeInTheDocument(), { timeout: 4000 })
     expect(within(within(sec).getByRole('list', { name: 'Range against the route, by duty class' })).getAllByRole('listitem').length).toBeGreaterThan(1)
-    expect(within(sec).getByRole('img', { name: /Buses short of range over the next 10 years/ })).toBeInTheDocument()
-    const filter = within(sec).getByRole('group', { name: /Filter by when range falls short/ })
-    const btns = within(filter).getAllByRole('button')
-    const total = btns.reduce((n, b) => n + Number(b.querySelector('b')!.textContent), 0)
-    expect(total).toBe(60)                                           // every bus lands in exactly one band
+    const bars = within(within(sec).getByRole('list', { name: 'Range against the route, by duty class' })).getAllByRole('button', { name: /^.+: \d+ / })
+    const total = bars.reduce((n, b) => n + Number(/: (\d+) /.exec(b.getAttribute('aria-label')!)![1]), 0)
+    expect(total).toBe(60)                                           // every bus lands in exactly one segment
+    await userEvent.click(within(sec).getByRole('button', { name: /Show the curves behind this/ }))
+    expect(await within(sec).findByRole('img', { name: /Buses short of range over the next 10 years/ })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: /Range short from/ })).toBeInTheDocument()
-    await userEvent.click(btns[0])
-    expect(await screen.findByText(/^Showing buses whose range is/)).toBeInTheDocument()
+    await userEvent.click(bars[0])
+    expect(await screen.findByText(/^Showing buses whose range is|^Showing buses/)).toBeInTheDocument()
   })
 
   it('the Export panel closes on Escape, and removing the fleet asks first', async () => {
@@ -305,7 +305,7 @@ describe('Fleet page: the forecast blocks', () => {
     const sec = await screen.findByRole('region', { name: 'Where the battery money goes' })
     expect(await within(sec).findAllByText(/a year$/)).not.toHaveLength(0)
     expect(within(sec).getByText(/not a margin/)).toBeInTheDocument()
-    await userEvent.selectOptions(within(sec).getByRole('combobox', { name: 'Rank by' }), 'class')
+    await userEvent.click(within(within(sec).getByRole('group', { name: 'Rank by' })).getByRole('button', { name: 'Duty class' }))
     expect(within(sec).getAllByText(/per km$/).length).toBeGreaterThan(0)
   })
 

@@ -24,7 +24,7 @@ export function ShortOverTime({ rows, years = 10 }: { rows: Row[]; years?: numbe
       <svg className="ch" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Buses short of range over the next ${years} years: ${marks.map((y) => `${val(y)} of ${N} ${y === 0 ? 'now' : `by year ${y}`}`).join(', ')}.`}
         onPointerLeave={() => setHov(null)}>
         {[0, N / 2, N].map((t) => <g key={t}><line x1={L} x2={W - R} y1={yy(t)} y2={yy(t)} stroke="rgba(255,255,255,.08)" /><text x={L - 8} y={yy(t) + 4} textAnchor="end">{Math.round(t)}</text></g>)}
-        <path d={`${line}L${x(years)} ${yy(0)}L${x(0)} ${yy(0)}Z`} fill="rgba(248,113,113,.22)" />
+        <path d={`${line}L${x(years)} ${yy(0)}L${x(0)} ${yy(0)}Z`} fill="rgba(248,113,113,.18)" />
         <path d={line} fill="none" stroke="#F87171" strokeWidth="2.4" />
         {Array.from({ length: years + 1 }, (_, y) => <text key={y} x={x(y)} y={H - 8} textAnchor="middle">{y === 0 ? 'now' : `${y}y`}</text>)}
         {marks.map((y) => (

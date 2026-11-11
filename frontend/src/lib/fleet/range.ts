@@ -15,8 +15,29 @@ export const RANGE_LABEL: Record<RangeBand, string> = {
 }
 /** Buses to act on soon: the tile and its filter. */
 export const SOON: RangeBand[] = ['never', 'now', 'within_12', 'y1_3']
-export type RangeFilter = RangeBand | 'soon'
-export const inFilter = (band: RangeBand | undefined, f: RangeFilter) => (f === 'soon' ? !!band && SOON.includes(band) : band === f)
+
+/** The five groups the Fleet page draws: when a bus falls short, in words a manager uses. */
+export type RangeGroup = 'now' | '3y' | 'later' | 'ok' | 'unknown'
+export const GROUP_BANDS: Record<RangeGroup, RangeBand[]> = { now: ['never', 'now'], '3y': ['within_12', 'y1_3'], later: ['y3_5', 'later'], ok: ['covered'], unknown: ['unknown'] }
+export const GROUP_ORDER: RangeGroup[] = ['now', '3y', 'later', 'ok', 'unknown']
+export const GROUP_LABEL: Record<RangeGroup, string> = { now: 'Short now', '3y': 'Short within 3 years', later: 'Short after 3 years', ok: 'Covered', unknown: 'Age unknown' }
+export const groupOf = (b: RangeBand): RangeGroup => GROUP_ORDER.find((g) => GROUP_BANDS[g].includes(b)) as RangeGroup
+
+/** A filter on the roster: 'soon', a group, or a band, optionally for one duty class as `group@classId`. */
+export type RangeFilter = string
+export function inFilter(band: RangeBand | undefined, f: RangeFilter, classId?: string): boolean {
+  if (!band) return false
+  const [k, cls] = f.split('@')
+  if (cls && classId !== cls) return false
+  if (k === 'soon') return SOON.includes(band)
+  if (k in GROUP_BANDS) return GROUP_BANDS[k as RangeGroup].includes(band)
+  return band === k
+}
+export function filterText(f: RangeFilter, className?: string): string {
+  const [k] = f.split('@')
+  const what = k === 'soon' ? 'short within 3 years' : k in GROUP_BANDS ? GROUP_LABEL[k as RangeGroup].toLowerCase() : RANGE_LABEL[k as RangeBand].toLowerCase()
+  return `${what}${className ? ` in ${className}` : ''}`
+}
 
 export type ClassRange = {
   needKm: number; newKm: number

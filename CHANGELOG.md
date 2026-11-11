@@ -2,6 +2,12 @@
 
 Each entry is a git tag (`git show cp-x.y`). Numbers quoted here are the ones in `engine/artifacts/metrics.json` and `docs/model-card.md`.
 
+## Fleet cards simplified (after v1.0.0)
+- **Will each bus still cover its route?** One bar per duty class, split into Short now, Short within 3 years, Short after 3 years and Covered, with one sentence on top. Click a segment to filter the roster. The curves are behind "Show the curves behind this".
+- **Where the battery money goes:** quieter tiles (neutral surface, volt edge for cost per km), a segmented Rank by control, name, share and rupees on each tile.
+- **What to do first:** a ranked list of the three changes, one volt bar each scaled to the fleet total, with the per-class figures under "By duty class".
+- Colours stay in the theme: volt, orange, red and greys only.
+
 ## Fleet charts rethought (after v1.0.0)
 - **Range cover:** a rising step chart of how many buses are short of range, year by year (with a table alternative), the legend as a filter beside it, and one small chart per duty class: the median health curve as range in km, the route's need as a line across it, and every bus as a dot at its own age. A dot under the line is short today. The axis starts below the lowest thing drawn so the gap shows, and its bottom tick says where.
 - **Where the battery money goes:** a treemap. Tile area is rupees a year; shade is cost per km.

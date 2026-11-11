@@ -9,7 +9,6 @@ import { WithTable } from '../DataTable'
 import { EvidenceBadge } from '../EvidenceBadge'
 
 const CLASSES = 5
-const CLASS_COLORS = ['#FACC15', '#38BDF8', '#A78BFA', '#34D399', '#FB923C', '#F472B6']
 const NAME: Record<string, string> = { soc_max_pct: 'Charge cap', charge_start_hour: 'Start time', heat_rise_c: 'Pack heating' }
 const sign = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`
 
@@ -42,8 +41,8 @@ export function FleetLevers({ fleet, ready }: { fleet: Fleet; ready: boolean }) 
     }
     return [...m.values()].map((g) => ({ ...g, title: g.items.every((r) => r.text === g.items[0].text) ? g.items[0].text : g.lever })).sort((a, b) => b.total - a.total)
   }, [ranked])
-  const classIdx = new Map(top.map((c, i) => [c.id, i]))
-  const classColor = (id: string) => CLASS_COLORS[(classIdx.get(id) ?? 0) % CLASS_COLORS.length]
+  const topTotal = Math.max(1, ...cards.map((g) => g.total))
+  const monthsText = (items: FleetLeverRow[]) => { const m = items.map((r) => r.months).filter((v): v is number => v != null); return m.length ? (Math.min(...m) === Math.max(...m) ? sign(m[0]) : `${sign(Math.min(...m))} to ${sign(Math.max(...m))}`) + ' months' : 'months not measured' }
   const noPrice = basesDone && rows.length > 0 && measured === 0 && alts.every((q) => q.isSuccess)
   if (!top.length) return null
   return (
@@ -55,22 +54,22 @@ export function FleetLevers({ fleet, ready }: { fleet: Fleet; ready: boolean }) 
       {ranked.length > 0 && (
         <WithTable
           chart={
-            <div className="lv2">
+            <ol className="lv3">
               {cards.map((g, gi) => (
-                <article key={g.lever} className="lv2-c">
-                  <div className="lv2-t">{gi === 0 && <span className="tag assumption">Start here</span>}<b>{g.title}</b></div>
-                  <b className="lv2-v">{Math.abs(g.total) < 1 ? 'no measurable change' : `${g.total >= 0 ? '' : 'costs '}${rupees(Math.abs(g.total))} a year`}</b>
-                  <div className="lv2-s">for {g.items.length} {g.items.length === 1 ? 'duty class' : 'duty classes'} · {g.buses} {g.buses === 1 ? 'bus' : 'buses'}{g.cooling ? ' · needs your cooling system' : ''}</div>
-                  <div className="lv2-bar" aria-hidden="true">{g.items.filter((r) => (r.fleet as number) > 0).map((r) => <i key={r.classId} style={{ flexGrow: r.fleet as number, background: classColor(r.classId) }} title={`${r.className}: ${rupees(r.fleet as number)} a year`} />)}</div>
-                  <ul className="lv2-l">
-                    {g.items.map((r) => (
-                      <li key={r.classId}><i style={{ background: classColor(r.classId) }} /><span>{r.className}<small>{g.title === r.text ? '' : `${r.text} · `}{r.buses} {r.buses === 1 ? 'bus' : 'buses'}</small></span>
-                        <span className="lv2-n"><b>{Math.abs(r.fleet as number) < 1 ? '–' : `${(r.fleet as number) >= 0 ? '' : '−'}${rupees(Math.abs(r.fleet as number))}`}</b><small>{r.months != null ? `${sign(r.months)} months a bus` : ''}</small></span></li>
-                    ))}
-                  </ul>
-                </article>
+                <li key={g.lever} className="lv3-i">
+                  <span className="lv3-n" aria-hidden="true">{gi + 1}</span>
+                  <div className="lv3-b">
+                    <div className="lv3-t"><b>{g.title}</b><b className="lv3-v">{Math.abs(g.total) < 1 ? 'no measurable change' : `${g.total >= 0 ? '' : 'costs '}${rupees(Math.abs(g.total))} a year`}</b></div>
+                    <div className="lv3-bar" aria-hidden="true"><i style={{ width: `${(Math.max(0, g.total) / topTotal) * 100}%` }} /></div>
+                    <div className="lv3-s">{g.items.length} {g.items.length === 1 ? 'duty class' : 'duty classes'} · {g.buses} {g.buses === 1 ? 'bus' : 'buses'} · {monthsText(g.items)} of life per bus{g.cooling ? ' · needs your cooling system' : ''}</div>
+                    <details className="lv3-d">
+                      <summary>By duty class</summary>
+                      <ul>{g.items.map((r) => <li key={r.classId}><span>{r.className}<small>{g.title === r.text ? '' : `${r.text} · `}{r.buses} {r.buses === 1 ? 'bus' : 'buses'}</small></span><b>{Math.abs(r.fleet as number) < 1 ? '–' : rupees(r.fleet as number)}</b></li>)}</ul>
+                    </details>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           }
           head={['Duty class', 'Buses', 'Change', 'Months gained per bus (median)', 'Rupees a year per bus', 'Rupees a year for the class']}
           rows={ranked.map((r) => [r.className, r.buses, r.text, r.months == null ? '–' : sign(r.months), r.perBus == null ? '–' : rupees(r.perBus), rupees(r.fleet as number)])} />

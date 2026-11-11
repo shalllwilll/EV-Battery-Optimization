@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { yearLabel, type Series } from '../../lib/fleet/forecast'
-import { inFilter, RANGE_LABEL, type RangeFilter } from '../../lib/fleet/range'
+import { filterText, inFilter, type RangeFilter } from '../../lib/fleet/range'
 import { editBuses, type BusPatch } from '../../lib/fleet/roster'
 import { BAND_LABEL, GROUP_LABEL, groupRows, type Band, type GroupBy, type Row } from '../../lib/fleet/segments'
 import { UNASSIGNED, type Bus, type Fleet, type FleetForecast } from '../../lib/fleet/types'
@@ -84,7 +84,7 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
     const t = q.trim().toLowerCase()
     let out = t ? all.filter((r) => `${r.bus.id} ${r.bus.depot} ${r.bus.route}`.toLowerCase().includes(t)) : all
     if (band) out = out.filter((r) => r.band === band)
-    if (rangeFilter) out = out.filter((r) => inFilter(r.range?.band, rangeFilter))
+    if (rangeFilter) out = out.filter((r) => inFilter(r.range?.band, rangeFilter, r.bus.classId))
     if (sort) {
       const val = (r: Row) => (sort.key === 'bus' ? r.bus.id : sort.key === 'months' ? sortMonths(r) : sort.key === 'range' ? sortRange(r) : costOf(r))
       out = [...out].sort((x, y) => {
@@ -192,7 +192,7 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
 
       {band && <p className="tnote" role="status">Showing buses {BAND_LABEL[band].charAt(0).toLowerCase() + BAND_LABEL[band].slice(1)}: {rows.length}. <button className="lnk" onClick={() => onBand(null)}>Show all {all.length}</button></p>}
 
-      {rangeFilter && <p className="tnote" role="status">Showing buses whose range is {rangeFilter === 'soon' ? 'short within 3 years' : RANGE_LABEL[rangeFilter].toLowerCase()}: {rows.length}. <button className="lnk" onClick={() => onRangeFilter(null)}>Show all {all.length}</button></p>}
+      {rangeFilter && <p className="tnote" role="status">Showing buses whose range is {filterText(rangeFilter, rangeFilter.includes('@') ? cls.get(rangeFilter.split('@')[1])?.name : undefined)}: {rows.length}. <button className="lnk" onClick={() => onRangeFilter(null)}>Show all {all.length}</button></p>}
 
       {sel.size > 0 && (
         <div className="bulk" role="group" aria-label={`Change ${sel.size} selected buses`}>

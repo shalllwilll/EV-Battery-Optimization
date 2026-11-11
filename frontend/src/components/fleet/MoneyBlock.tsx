@@ -41,8 +41,8 @@ export function MoneyBlock({ rows, forecast, stale }: { rows: Row[]; forecast: F
   const lead = priced[0]
   return (
     <section className="card c5" aria-labelledby={`${id}-h`} aria-busy={stale}>
-      <div className="hd"><div><h2 id={`${id}-h`}>Where the battery money goes</h2><div className="sub">Tile size is rupees a year; a darker tile costs more per km.</div></div><EvidenceBadge level="derived" /></div>
-      <div className="lsel"><label htmlFor={`${id}-by`}>Rank by</label><select id={`${id}-by`} className="sel" value={by} onChange={(e) => setBy(e.target.value as GroupBy)}>{BYS.map((b) => <option key={b.v} value={b.v}>{b.label}</option>)}</select></div>
+      <div className="hd"><div><h2 id={`${id}-h`}>Where the battery money goes</h2><div className="sub">Bigger tile, more rupees a year. A brighter edge costs more per km.</div></div><EvidenceBadge level="derived" /></div>
+      <div className="seg tabs tm-seg" role="group" aria-label="Rank by">{BYS.map((b) => <button key={b.v} aria-pressed={by === b.v} onClick={() => setBy(b.v)}>{b.label}</button>)}</div>
       {priced.length === 0 ? <p className="tnote">No class has a battery price and a measurable life yet, so there is nothing to show.</p> : (
         <>
           {lead && priced.length > 1 && <p className="headline sm"><b>{lead.label} carries {Math.round(((lead.perYear ?? 0) / sum) * 100)} % of the battery spend.</b></p>}
@@ -52,10 +52,10 @@ export function MoneyBlock({ rows, forecast, stale }: { rows: Row[]; forecast: F
               const small = r.h * 3.6 < 96 || r.w < 24      // a short or narrow tile shows the name and the money only; the title has the rest
               return (
                 <li key={t.key} style={{ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` }}>
-                  <div className={`tm-i${small ? ' sm' : ''}`} title={`${t.label}: ${rupees(t.perYear ?? 0)} a year${t.perKm != null ? `, ₹${t.perKm.toFixed(2)} per km` : ''}, ${t.buses} buses`} style={{ background: `rgba(250,204,21,${shade(t.perKm).toFixed(2)})` }}>
-                    <span className="tm-n">{t.label}</span>
+                  <div className={`tm-i${small ? ' sm' : ''}`} title={`${t.label}: ${rupees(t.perYear ?? 0)} a year${t.perKm != null ? `, ₹${t.perKm.toFixed(2)} per km` : ''}, ${t.buses} buses`} style={{ background: `rgba(250,204,21,${(shade(t.perKm) * 0.35).toFixed(3)})`, borderColor: `rgba(250,204,21,${(0.15 + shade(t.perKm) * 0.9).toFixed(2)})` }}>
+                    <span className="tm-n">{t.label}<em>{Math.round(((t.perYear ?? 0) / sum) * 100)} %</em></span>
                     <b>{rupees(t.perYear ?? 0)} a year</b>
-                    {!small && <small>{t.perKm != null ? `₹${t.perKm.toFixed(2)} per km · ` : ''}{t.buses} {t.buses === 1 ? 'bus' : 'buses'} · {Math.round(((t.perYear ?? 0) / sum) * 100)} %</small>}
+                    {!small && <small>{t.perKm != null ? `₹${t.perKm.toFixed(2)} per km · ` : ''}{t.buses} {t.buses === 1 ? 'bus' : 'buses'}</small>}
                   </div>
                 </li>
               )
