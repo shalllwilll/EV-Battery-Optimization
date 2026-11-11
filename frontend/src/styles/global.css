@@ -635,3 +635,6 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 @media (max-width:640px){.tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:4px}.tile{flex:0 0 78%;scroll-snap-align:start}.t-v{font-size:26px}}
 .hd .tabs{margin:0 0 0 auto}
 @media (max-width:640px){.about .chip{white-space:normal;text-align:left;max-width:100%;border-radius:14px}.card>.hd:has(.tabs){flex-wrap:wrap}.hd .tabs{margin:8px 0 0;order:3;width:100%}.hd .tabs button{flex:1}}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start;margin-top:8px}
+@media (max-width:900px){.rg{grid-template-columns:1fr}}
+.tile:disabled{opacity:.7;cursor:default}

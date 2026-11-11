@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom'
 import { AddBuses, sampleIntake, type Method } from '../components/fleet/AddBuses'
 import { FleetActions } from '../components/fleet/FleetActions'
 import { FleetGate } from '../components/fleet/FleetGate'
+import { RangeCard } from '../components/fleet/RangeCard'
+import { useFleetRange } from '../components/fleet/useFleetRange'
+import { busRange, type RangeFilter } from '../lib/fleet/range'
 import { AboutForecast } from '../components/fleet/AboutForecast'
 import { AnswerStrip } from '../components/fleet/AnswerStrip'
 import { HealthCard } from '../components/fleet/HealthCard'
@@ -30,7 +33,9 @@ export default function FleetPage() {
   const { fleet, setFleet, undo, canUndo, saveStatus } = useFleet()
   const ctx = useReadContext()
   const blocks = useFleetBlocks(fleet)
-  const rows = useMemo(() => (fleet ? buildRows(fleet, blocks.forecast) : []), [fleet, blocks.forecast])
+  const range = useFleetRange(fleet, !blocks.stale && blocks.classesDone === blocks.classes.length && blocks.classes.length > 0)
+  const rows = useMemo(() => (fleet ? buildRows(fleet, blocks.forecast).map((r) => ({ ...r, range: busRange(range.ranges.get(r.bus.classId), r.age) })) : []), [fleet, blocks.forecast, range.ranges])
+  const [rangeFilter, setRangeFilter] = useState<RangeFilter | null>(null)
   const [band, setBand] = useState<Band | null>(null)
   const [method, setMethod] = useState<Method | null>(null)
   const [adding, setAdding] = useState(false)
@@ -105,19 +110,20 @@ export default function FleetPage() {
         {fleet && blocks.failed && !blocks.forecast && (
           <div className="c12 errbox" role="alert"><b>The forecast could not be worked out.</b><p>The roster still works. Check that the server is running, then change or re-add a bus to try again.</p></div>
         )}
-        {fleet && <AnswerStrip series={blocks.series} rows={rows} loading={blocks.main.isPending} onBand={setBand} />}
+        {fleet && <AnswerStrip series={blocks.series} rows={rows} loading={blocks.main.isPending} onBand={setBand} onRange={setRangeFilter} />}
         {fleet && blocks.series && (
           <>
             <WhenCard stale={blocks.stale}
               year={<BudgetBlock bare series={blocks.series} depots={blocks.depots} unknown={blocks.unknown} moreDepots={blocks.moreDepots} stale={blocks.stale} />}
               byClass={<TimelineBlock bare classes={blocks.classes} labels={blocks.series.labels} done={blocks.classesDone} total={blocks.classes.length} stale={blocks.stale} />} />
             <HealthCard fleet={fleet} rows={rows} band={band} onBand={setBand} loading={blocks.main.isPending} />
+            <RangeCard fleet={fleet} rows={rows} ranges={range.ranges} series={blocks.series} done={range.done} total={range.total} filter={rangeFilter} onFilter={setRangeFilter} />
             {blocks.forecast && <MoneyBlock rows={rows} forecast={blocks.forecast} stale={blocks.stale} />}
             <FleetLevers fleet={fleet} ready={!blocks.stale && blocks.classesDone === blocks.classes.length} />
           </>
         )}
         {fleet && blocks.main.isPending && !blocks.series && <div className="c12 card" role="status" aria-busy="true"><div className="skel" style={{ height: 120 }} /><p className="note">Working out the forecast…</p></div>}
-        {fleet && <div className="c12"><RosterTable fleet={fleet} rows={rows} forecast={blocks.forecast} series={blocks.series} stale={blocks.stale} loading={blocks.main.isPending || blocks.stale} band={band} onBand={setBand} /></div>}
+        {fleet && <div className="c12"><RosterTable fleet={fleet} rows={rows} forecast={blocks.forecast} series={blocks.series} stale={blocks.stale} loading={blocks.main.isPending || blocks.stale} band={band} onBand={setBand} rangeFilter={rangeFilter} onRangeFilter={setRangeFilter} /></div>}
         {fleet && <AboutForecast />}
       </div>
     </Page>

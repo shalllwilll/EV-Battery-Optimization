@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { yearLabel, type Series } from '../../lib/fleet/forecast'
+import { inFilter, RANGE_LABEL, type RangeFilter } from '../../lib/fleet/range'
 import { editBuses, type BusPatch } from '../../lib/fleet/roster'
 import { BAND_LABEL, GROUP_LABEL, groupRows, type Band, type GroupBy, type Row } from '../../lib/fleet/segments'
 import { UNASSIGNED, type Bus, type Fleet, type FleetForecast } from '../../lib/fleet/types'
@@ -36,8 +37,9 @@ function EditCell({ value, label, placeholder, onCommit }: { value: string; labe
 
 const FLAG_SHORT: Record<string, string> = { past_median_life: 'past median life', past_all_runs: 'past every model run', one_model_only: 'one model only', outside_lab_range: 'outside lab range' }
 const GROUPS = Object.keys(GROUP_LABEL) as GroupBy[]
-type SortKey = 'bus' | 'months' | 'cost'
+type SortKey = 'bus' | 'months' | 'cost' | 'range'
 const sortMonths = (r: Row) => (r.band === 'past_median' ? -1 : r.p50)
+const sortRange = (r: Row) => (r.range ? (r.range.band === 'covered' ? 1e9 : r.range.band === 'unknown' ? null : r.range.months) : null)
 
 const flagsOf = (b: Bus, dutySource: string | undefined) => {
   const t: string[] = []
@@ -49,9 +51,9 @@ const flagsOf = (b: Bus, dutySource: string | undefined) => {
   return t
 }
 
-type Props = { fleet: Fleet; rows: Row[]; forecast: FleetForecast | null; series: Series | null; stale: boolean; loading: boolean; band: Band | null; onBand: (b: Band | null) => void }
+type Props = { fleet: Fleet; rows: Row[]; forecast: FleetForecast | null; series: Series | null; stale: boolean; loading: boolean; band: Band | null; onBand: (b: Band | null) => void; rangeFilter: RangeFilter | null; onRangeFilter: (f: RangeFilter | null) => void }
 
-export function RosterTable({ fleet, rows: all, forecast, series, stale, loading, band, onBand }: Props) {
+export function RosterTable({ fleet, rows: all, forecast, series, stale, loading, band, onBand, rangeFilter, onRangeFilter }: Props) {
   const { setFleet, groupBy, setGroupBy } = useFleet()
   const { scenario } = useScenario()
   const open = useOpenBus()
@@ -82,8 +84,9 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
     const t = q.trim().toLowerCase()
     let out = t ? all.filter((r) => `${r.bus.id} ${r.bus.depot} ${r.bus.route}`.toLowerCase().includes(t)) : all
     if (band) out = out.filter((r) => r.band === band)
+    if (rangeFilter) out = out.filter((r) => inFilter(r.range?.band, rangeFilter))
     if (sort) {
-      const val = (r: Row) => (sort.key === 'bus' ? r.bus.id : sort.key === 'months' ? sortMonths(r) : costOf(r))
+      const val = (r: Row) => (sort.key === 'bus' ? r.bus.id : sort.key === 'months' ? sortMonths(r) : sort.key === 'range' ? sortRange(r) : costOf(r))
       out = [...out].sort((x, y) => {
         const a = val(x), b = val(y)
         if (a == null && b == null) return 0
@@ -93,7 +96,7 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
       })
     }
     return out
-  }, [all, q, band, sort, cost]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [all, q, band, rangeFilter, sort, cost]) // eslint-disable-line react-hooks/exhaustive-deps
   const grouping = grouped ? groupRows(rows, groupBy, forecast?.as_of ?? null) : null
   const shown = rows.slice(0, limit)
   const allOn = rows.length > 0 && rows.every((r) => sel.has(r.bus.id))
@@ -131,6 +134,13 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
     if (r.p50 == null) return <span className="dim">{r.band === 'unknown' ? '–' : 'beyond 20 y'}</span>
     return <span title={r.p10 != null && r.p90 != null ? `10th to 90th percentile: ${Math.round(r.p10)} to ${Math.round(r.p90)} months` : r.p10 != null ? `10th percentile: ${Math.round(r.p10)} months` : undefined}>{Math.round(r.p50)}</span>
   }
+  const rangeCell = (r: Row) => {
+    const g = r.range
+    if (!g) return <span className="dim">–</span>
+    const tip = `Route needs ${Math.round(g.needKm)} km${g.nowKm != null ? `; a full charge gives about ${Math.round(g.nowKm)} km today` : ''}${g.early != null && g.band !== 'never' ? `. One pack in ten is short ${g.early <= 0 ? 'already' : `by ${yearLabel(series, g.early)}`}` : ''}`
+    const txt = g.band === 'never' ? 'short even new' : g.band === 'now' ? 'now' : g.band === 'covered' ? 'covered' : g.band === 'unknown' ? <span className="dim">age unknown</span> : yearLabel(series, g.months).replace(/^FY/, 'FY ')
+    return <span title={tip} style={{ color: g.band === 'never' || g.band === 'now' ? '#F87171' : g.band === 'within_12' ? '#FB923C' : undefined }}>{txt}</span>
+  }
   const rowOf = (r: Row) => {
     const b = r.bus, c = cls.get(b.classId), k = costOf(r)
     return (
@@ -144,19 +154,21 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
         <td className="cls" title={c ? `Up to about ${c.spreadMonths.toFixed(1)} months apart in battery life within this class` : undefined}>{c?.name ?? ''}</td>
         <td className="num">{monthsCell(r)}</td>
         <td className="num yr">{r.band === 'past_median' ? 'now' : yearLabel(series, r.p50).replace(/^FY/, 'FY ')}</td>
+        <td className="num">{rangeCell(r)}</td>
         <td className="num">{k == null ? <span className="dim">–</span> : `₹${k.toFixed(2)}`}</td>
         <td>{flagsOf(b, b.sources.duty).map((t) => <span key={t} className="tag assumption">{t}</span>)}{r.flags.filter((f) => f !== 'age_unknown').map((f) => <span key={f} className="tag assumption" title={f === 'outside_lab_range' ? 'The class’s conditions are outside what the laboratory cells were tested at' : undefined}>{FLAG_SHORT[f]}</span>)}</td>
         <td><button className="btn sm" aria-label={`Open ${b.id} in the analysis pages`} onClick={() => open(b.id, `/health${window.location.search}`)}>Open</button></td>
       </tr>
     )
   }
-  const COLS = 12
+  const COLS = 13
   const head = (
     <thead><tr>
       <th scope="col" className="ck"><input type="checkbox" aria-label={`Select all ${rows.length} matching buses`} checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(rows.map((r) => r.bus.id)))} /></th>
       {sortTh('bus', 'Bus')}<th scope="col">Depot</th><th scope="col">Route</th><th scope="col">Type</th><th scope="col">In service</th><th scope="col">Duty class</th>
       {sortTh('months', 'Months to the line', 'Months until the median pack reaches the replacement line, given the bus is still in service. Sort to see which buses come first.')}
       <th scope="col">Lands in</th>
+      {sortTh('range', 'Range short from', 'When a full charge no longer covers the route (km per day plus a 20 % reserve), by the model’s median health. Hover a row for the one-in-ten earlier year.')}
       {sortTh('cost', batteryOnly ? 'Battery cost per km' : 'Cost per km', 'A figure for the bus’s duty class, not for the bus')}
       <th scope="col">Worth knowing</th><th scope="col"><span className="sr">Open in the analysis pages</span></th>
     </tr></thead>
@@ -179,6 +191,8 @@ export function RosterTable({ fleet, rows: all, forecast, series, stale, loading
       </div>
 
       {band && <p className="tnote" role="status">Showing buses {BAND_LABEL[band].charAt(0).toLowerCase() + BAND_LABEL[band].slice(1)}: {rows.length}. <button className="lnk" onClick={() => onBand(null)}>Show all {all.length}</button></p>}
+
+      {rangeFilter && <p className="tnote" role="status">Showing buses whose range is {rangeFilter === 'soon' ? 'short within 3 years' : RANGE_LABEL[rangeFilter].toLowerCase()}: {rows.length}. <button className="lnk" onClick={() => onRangeFilter(null)}>Show all {all.length}</button></p>}
 
       {sel.size > 0 && (
         <div className="bulk" role="group" aria-label={`Change ${sel.size} selected buses`}>

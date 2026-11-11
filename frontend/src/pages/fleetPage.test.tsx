@@ -165,6 +165,20 @@ describe('Fleet page: the forecast blocks', () => {
     expect(names).toEqual(['sample-fleet-synthetic-for-demonstration-forecast.csv', 'sample-fleet-synthetic-for-demonstration-budget.csv'])
   })
 
+  it('says which buses fall short of their route and when, with the classes, a roster column and a filter', async () => {
+    await withSample()
+    const sec = await screen.findByRole('region', { name: 'Will each bus still cover its route?' })
+    await waitFor(() => expect(within(sec).queryByRole('status')).not.toBeInTheDocument(), { timeout: 4000 })
+    expect(within(sec).getByRole('columnheader', { name: 'Short within 3 years' })).toBeInTheDocument()
+    const filter = within(sec).getByRole('group', { name: /Filter by when range falls short/ })
+    const btns = within(filter).getAllByRole('button')
+    const total = btns.reduce((n, b) => n + Number(b.querySelector('b')!.textContent), 0)
+    expect(total).toBe(60)                                           // every bus lands in exactly one band
+    expect(screen.getByRole('columnheader', { name: /Range short from/ })).toBeInTheDocument()
+    await userEvent.click(btns[0])
+    expect(await screen.findByText(/^Showing buses whose range is/)).toBeInTheDocument()
+  })
+
   it('the Export panel closes on Escape, and removing the fleet asks first', async () => {
     await withSample()
     await userEvent.click(await screen.findByRole('button', { name: 'Export' }))
@@ -251,7 +265,7 @@ describe('Fleet page: the forecast blocks', () => {
     expect(th).toHaveAttribute('aria-sort', 'descending')
     const desc = months()
     expect(desc).toEqual([...desc].sort((a, b) => b - a))
-    expect(screen.getAllByText(/^FY \d{4}-\d\d$/).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/^FY \d{4}-\d\d$/)).length).toBeGreaterThan(0)
   })
 
   it('risk-band chips filter the roster and say how many buses are in each band', async () => {

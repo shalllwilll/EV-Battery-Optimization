@@ -2,6 +2,11 @@
 
 Each entry is a git tag (`git show cp-x.y`). Numbers quoted here are the ones in `engine/artifacts/metrics.json` and `docs/model-card.md`.
 
+## Fleet range cover (after v1.0.0)
+- **Will each bus still cover its route?** A card on the Fleet page: for every bus, whether a full charge (usable energy × the model's health at the bus's age ÷ energy use) covers its duty class's km per day plus the app's 20 % reserve, and from which financial year it does not. Buses are grouped as short even when new, short now, within 12 months, 1 to 3 years, 3 to 5 years, later, or covered; a duty class table shows the route need, new-pack range, buses short within 3 years and the first bus short.
+- **Roster:** a sortable "Range short from" column (hover for the range today and the one-in-ten earlier year), and the legend rows and a new top tile ("Short of range within 3 years") filter it. The forecast CSV gains range columns.
+- Median health decides "short"; the 10th percentile curve gives the earlier year. It uses one prediction per duty class, the same requests the lever block already makes. Air conditioning and seasonal use are not modelled. Not in the PDF yet.
+
 ## Fleet page v2: insights first (after v1.0.0)
 - **Four numbers on top:** next full year's budget with its band, buses due in the next 12 months, the biggest year, and buses past the model's median. The two bus counts are buttons that filter the roster.
 - **One "When" card** switches between the budget by financial year (stacked by depot) and the duty class grid, replacing two blocks and their notes.

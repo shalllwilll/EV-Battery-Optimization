@@ -1,4 +1,5 @@
 import { toFleetRequest } from './io'
+import type { BusRange } from './range'
 import type { Bus, Cohort, DutyClass, Fleet, FleetForecast, FleetRequest } from './types'
 
 /** Segments are computed here from the roster and the forecast and are never stored. Every rule is a plain comparison, so every group can say why a bus is in it. */
@@ -30,6 +31,8 @@ export type Row = {
   due12: number | null
   flags: Flag[]
   band?: Band
+  /** Whether the bus's range still covers its route, added on the Fleet page once the class's health curves have arrived. */
+  range?: BusRange
 }
 
 const monthIndex = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1
