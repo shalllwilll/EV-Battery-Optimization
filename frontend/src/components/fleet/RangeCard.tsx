@@ -3,7 +3,9 @@ import { yearLabel, type Series } from '../../lib/fleet/forecast'
 import { RANGE_LABEL, RANGE_ORDER, SOON, type ClassRange, type RangeBand, type RangeFilter } from '../../lib/fleet/range'
 import type { Row } from '../../lib/fleet/segments'
 import type { Fleet } from '../../lib/fleet/types'
+import { WithTable } from '../DataTable'
 import { EvidenceBadge } from '../EvidenceBadge'
+import { ClassRangeChart, ShortOverTime } from './RangeCharts'
 
 export const RANGE_COLOR: Record<RangeBand, string> = { never: '#F87171', now: '#F87171', within_12: '#FB923C', y1_3: '#FACC15', y3_5: '#38BDF8', later: '#64748B', covered: '#34D399', unknown: '#E4E4E7' }
 const km = (v: number) => `${Math.round(v)} km`
@@ -20,7 +22,7 @@ export function RangeCard({ fleet, rows, ranges, series, done, total, filter, on
     const cr = ranges.get(c.id)
     const soon = rs.filter((r) => SOON.includes(r.range!.band))
     const first = [...rs].filter((r) => r.range!.band !== 'covered' && r.range!.band !== 'unknown' && r.range!.months != null).sort((a, b) => a.range!.months! - b.range!.months!)[0]
-    return { c, n: rs.length, cr, soon: soon.length, first }
+    return { c, n: rs.length, cr, soon: soon.length, first, rs }
   }).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.soon - a.soon || b.n - a.n), [fleet, rows, ranges])
   const nSoon = withRange.filter((r) => SOON.includes(r.range!.band)).length
   const never = counts.get('never') ?? 0
@@ -33,36 +35,39 @@ export function RangeCard({ fleet, rows, ranges, series, done, total, filter, on
     <section className="card c12" aria-labelledby={`${id}-h`} aria-busy={done < total}>
       <div className="hd"><div><h2 id={`${id}-h`}>Will each bus still cover its route?</h2><div className="sub">A full charge against the route’s km plus a 20 % reserve, as the pack ages.</div></div><EvidenceBadge level="derived" /></div>
       {done < total && <p className="tnote" role="status">{done} of {total} duty classes done.</p>}
-      {headline && <p className="headline" aria-live="polite"><b>{headline}</b></p>}
+      {headline && <p className="headline sm" aria-live="polite"><b>{headline}</b></p>}
       {withRange.length > 0 && (
-        <div className="rg">
-          <div>
-            <div className="hbar" aria-hidden="true">{RANGE_ORDER.filter((b) => counts.has(b)).map((b) => <i key={b} className={b === 'unknown' ? 'hatch' : undefined} style={{ flexGrow: counts.get(b), background: b === 'unknown' ? undefined : RANGE_COLOR[b], opacity: filter && filter !== b && !(filter === 'soon' && SOON.includes(b)) ? 0.3 : 1 }} />)}</div>
-            <div className="hl" role="group" aria-label="Filter by when range falls short of the route">
-              {RANGE_ORDER.filter((b) => counts.has(b)).map((b) => (
-                <button key={b} aria-pressed={filter === b} onClick={() => onFilter(filter === b ? null : b)}>
-                  <i className={b === 'unknown' ? 'hatch' : undefined} style={b === 'unknown' ? undefined : { background: RANGE_COLOR[b] }} /><span>{RANGE_LABEL[b]}</span><b>{counts.get(b)}</b>
-                </button>
-              ))}
+        <>
+          <div className="rg">
+            <div>
+              <h3 className="rg-h">Buses short of range, year by year</h3>
+              <WithTable chart={<ShortOverTime rows={withRange} />} head={['Years from now', 'Buses short', 'Of buses with a known age']}
+                rows={Array.from({ length: 11 }, (_, y) => [y === 0 ? 'Now' : y, withRange.filter((r) => r.range!.band !== 'unknown' && r.range!.band !== 'covered' && r.range!.months != null && r.range!.months <= y * 12).length, withRange.filter((r) => r.range!.band !== 'unknown').length])} />
+            </div>
+            <div>
+              <h3 className="rg-h">Click to show these buses below</h3>
+              <div className="hl" role="group" aria-label="Filter by when range falls short of the route">
+                {RANGE_ORDER.filter((b) => counts.has(b)).map((b) => (
+                  <button key={b} aria-pressed={filter === b} onClick={() => onFilter(filter === b ? null : b)}>
+                    <i className={b === 'unknown' ? 'hatch' : undefined} style={b === 'unknown' ? undefined : { background: RANGE_COLOR[b] }} /><span>{RANGE_LABEL[b]}</span><b>{counts.get(b)}</b>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="scrollx">
-            <table className="tbl">
-              <caption className="sr">Range against the route, by duty class</caption>
-              <thead><tr><th scope="col">Duty class</th><th scope="col">Buses</th><th scope="col">Route needs</th><th scope="col">New pack</th><th scope="col">Short within 3 years</th><th scope="col">First bus short</th></tr></thead>
-              <tbody>
-                {per.map(({ c, n, cr, soon, first }) => (
-                  <tr key={c.id}>
-                    <th scope="row">{c.name}</th><td>{n}</td>
-                    <td>{cr ? km(cr.needKm) : '–'}</td><td>{cr ? <span style={{ color: cr.never ? RANGE_COLOR.never : undefined }}>{km(cr.newKm)}</span> : '–'}</td>
-                    <td>{soon ? <b style={{ color: RANGE_COLOR.within_12 }}>{soon} of {n}</b> : <span className="dim">none</span>}</td>
-                    <td>{cr?.never ? 'all, even new' : first ? `${first.bus.id} · ${when(first.range!.months)}` : <span className="dim">{cr && cr.t50 == null ? 'none in the horizon' : '–'}</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          <h3 className="rg-h" style={{ marginTop: 22 }}>By duty class: range against what the route needs</h3>
+          <ul className="rm" aria-label="Range against the route, by duty class">
+            {per.map(({ c, n, cr, soon, first, rs }) => cr && (
+              <li key={c.id} className="rm-c">
+                <div className="rm-t"><b>{c.name}</b>
+                  <span className={`rm-b${soon ? ' bad' : ''}`}>{cr.never ? 'short even when new' : soon ? `${soon} of ${n} short within 3 years` : 'covered for 3+ years'}</span></div>
+                <div className="rm-s">Route needs {km(cr.needKm)} · new pack {km(cr.newKm)}{!cr.never && first ? ` · first short: ${first.bus.id}, ${when(first.range!.months)}` : ''}</div>
+                <ClassRangeChart cr={cr} rows={rs} />
+              </li>
+            ))}
+          </ul>
+          <ul className="legend" aria-label="How to read the class charts"><li><i style={{ background: '#FACC15' }} />median pack (a bus’s full-charge range at each age)</li><li><i className="dash" />1 pack in 10 ages faster</li><li><i style={{ background: '#F87171' }} />the route’s need</li><li>each dot is a bus, coloured by when it falls short</li></ul>
+        </>
       )}
       <p className="note">The model’s median health decides “short”; one pack in ten is short sooner. The model has one range for every month: air conditioning and seasonal use are not in it. Not yet validated on buses.</p>
     </section>

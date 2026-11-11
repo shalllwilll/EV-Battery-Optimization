@@ -2,6 +2,11 @@
 
 Each entry is a git tag (`git show cp-x.y`). Numbers quoted here are the ones in `engine/artifacts/metrics.json` and `docs/model-card.md`.
 
+## Fleet charts rethought (after v1.0.0)
+- **Range cover:** a rising step chart of how many buses are short of range, year by year (with a table alternative), the legend as a filter beside it, and one small chart per duty class: the median health curve as range in km, the route's need as a line across it, and every bus as a dot at its own age. A dot under the line is short today. The axis starts below the lowest thing drawn so the gap shows, and its bottom tick says where.
+- **Where the battery money goes:** a treemap. Tile area is rupees a year; shade is cost per km.
+- **What to do first:** one card per kind of change with its total in rupees across the duty classes it applies to, a bar split by class, and the per-class figures under it. The same change in different classes touches different buses, so it adds up; two changes in one class still do not, so they stay on separate cards.
+
 ## Fleet range cover (after v1.0.0)
 - **Will each bus still cover its route?** A card on the Fleet page: for every bus, whether a full charge (usable energy × the model's health at the bus's age ÷ energy use) covers its duty class's km per day plus the app's 20 % reserve, and from which financial year it does not. Buses are grouped as short even when new, short now, within 12 months, 1 to 3 years, 3 to 5 years, later, or covered; a duty class table shows the route need, new-pack range, buses short within 3 years and the first bus short.
 - **Roster:** a sortable "Range short from" column (hover for the range today and the one-in-ten earlier year), and the legend rows and a new top tile ("Short of range within 3 years") filter it. The forecast CSV gains range columns.

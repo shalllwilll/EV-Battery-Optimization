@@ -638,3 +638,27 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start;margin-top:8px}
 @media (max-width:900px){.rg{grid-template-columns:1fr}}
 .tile:disabled{opacity:.7;cursor:default}
+/* range card v2 */
+.rg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.rg-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.rm{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rm-c{padding:14px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--line);min-width:0}
+.rm-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:baseline}.rm-t b{font-size:14px}
+.rm-b{font-size:12px;font-weight:700;color:#34D399}.rm-b.bad{color:#FB923C}
+.rm-s{font-size:12.5px;color:var(--t2);margin:2px 0 8px}
+.legend i.dash{background:none;border-top:2px dashed #A1A1AA;height:0;border-radius:0}
+@media (max-width:900px){.rg{grid-template-columns:1fr}}
+/* money treemap */
+.tm{list-style:none;margin:12px 0 0;padding:0;position:relative;height:340px}
+.tm-i.sm{padding:6px 10px;justify-content:center}.tm-i.sm b{font-size:14px}
+.tm li{position:absolute;padding:3px}.tm-i{height:100%;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;overflow:hidden;border:1px solid rgba(250,204,21,.25)}
+.tm-n{font-size:13px;font-weight:600;color:var(--text)}.tm-i b{font-family:var(--head);font-size:clamp(13px,1.5vw,20px);font-weight:600;line-height:1.2}.tm-i small{font-size:12px;color:var(--t2);line-height:1.35}
+.tm-k{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--t2)}.tm-k i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(250,204,21,.1),rgba(250,204,21,.52));border:1px solid var(--line)}
+.headline.sm{font-size:16px;line-height:1.45;margin:12px 0}
+/* levers v2 */
+.lv2{display:grid;grid-template-columns:1fr;gap:12px}
+.lv2-c{padding:16px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.lv2-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}.lv2-v{font-family:var(--head);font-size:24px;font-weight:600;line-height:1.15}
+.lv2-s{font-size:12.5px;color:var(--t2)}.lv2-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:6px 0 4px}.lv2-bar i{min-width:3px}
+.lv2-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 20px}.lv2-l li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:start;font-size:13.5px}
+.lv2-l li>i{width:10px;height:10px;border-radius:3px;margin-top:5px}.lv2-l small{display:block;color:var(--t2);font-size:12px}.lv2-n{text-align:right}.lv2-n b{display:block}

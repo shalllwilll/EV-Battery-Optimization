@@ -9,7 +9,7 @@ import { WithTable } from '../DataTable'
 import { EvidenceBadge } from '../EvidenceBadge'
 
 const CLASSES = 5
-const ROWS = 5
+const CLASS_COLORS = ['#FACC15', '#38BDF8', '#A78BFA', '#34D399', '#FB923C', '#F472B6']
 const NAME: Record<string, string> = { soc_max_pct: 'Charge cap', charge_start_hour: 'Start time', heat_rise_c: 'Pack heating' }
 const sign = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`
 
@@ -33,26 +33,44 @@ export function FleetLevers({ fleet, ready }: { fleet: Fleet; ready: boolean }) 
   const measured = ranked.length, expected = plan.length
   const covered = top.reduce((s, c) => s + (counts.get(c.id) ?? 0), 0)
   const allCovered = covered >= fleet.buses.length
-  const shown = ranked.slice(0, ROWS)
+  // One card per kind of change. The same change in different duty classes touches different buses, so those add up; two changes in one class do not, which is why they stay on separate cards.
+  const cards = useMemo(() => {
+    const m = new Map<string, { lever: string; title: string; items: FleetLeverRow[]; total: number; buses: number; cooling: boolean }>()
+    for (const r of ranked) {
+      const g = m.get(r.lever) ?? m.set(r.lever, { lever: r.lever, title: '', items: [], total: 0, buses: 0, cooling: false }).get(r.lever)!
+      g.items.push(r); g.total += r.fleet as number; g.buses += r.buses; g.cooling = g.cooling || !!r.needsCooling
+    }
+    return [...m.values()].map((g) => ({ ...g, title: g.items.every((r) => r.text === g.items[0].text) ? g.items[0].text : g.lever })).sort((a, b) => b.total - a.total)
+  }, [ranked])
+  const classIdx = new Map(top.map((c, i) => [c.id, i]))
+  const classColor = (id: string) => CLASS_COLORS[(classIdx.get(id) ?? 0) % CLASS_COLORS.length]
   const noPrice = basesDone && rows.length > 0 && measured === 0 && alts.every((q) => q.isSuccess)
   if (!top.length) return null
   return (
-    <section className="card c6" aria-labelledby={`${id}-h`} aria-busy={!basesDone || measured < expected}>
-      <div className="hd"><div><h2 id={`${id}-h`}>What to do first, in rupees</h2><div className="sub">One change at a time, for {allCovered ? (top.length === 1 ? 'your duty class' : 'each duty class') : `the ${top.length} largest duty classes`}, worth to the whole class.</div></div><EvidenceBadge level="derived" /></div>
+    <section className="card c7" aria-labelledby={`${id}-h`} aria-busy={!basesDone || measured < expected}>
+      <div className="hd"><div><h2 id={`${id}-h`}>What to do first, in rupees</h2><div className="sub">Each change on its own, summed over the duty classes it applies to.</div></div><EvidenceBadge level="derived" /></div>
       {!ready || !basesDone ? <p className="tnote" role="status">{ready ? `Measuring ${bases.filter((q) => q.data && !q.isPlaceholderData).length} of ${top.length} duty classes…` : 'Waiting for the fleet figures…'}</p>
         : measured < expected ? <p className="tnote" role="status">{measured} of {expected} changes measured…</p> : null}
       {noPrice && <p className="tnote">These classes have no battery price, so a change cannot be put in rupees.</p>}
-      {shown.length > 0 && (
+      {ranked.length > 0 && (
         <WithTable
           chart={
-            <ol className="mny">
-              {shown.map((r) => (
-                <li key={`${r.classId}-${r.lever}`}>
-                  <span className="mn-l">{r.text}{r.needsCooling && <em className="tag" style={{ alignSelf: 'flex-start', margin: '3px 0', fontStyle: 'normal' }}>needs your cooling system</em>}<small>{r.className} · {r.buses} {r.buses === 1 ? 'bus' : 'buses'}</small></span>
-                  <span className="mn-n"><b>{Math.abs(r.fleet as number) < 1 ? 'no measurable change' : `${(r.fleet as number) >= 0 ? 'about ' : 'costs about '}${rupees(Math.abs(r.fleet as number))} a year`}</b><small>{r.months != null ? `${sign(r.months)} months of life per bus` : ''}</small></span>
-                </li>
+            <div className="lv2">
+              {cards.map((g, gi) => (
+                <article key={g.lever} className="lv2-c">
+                  <div className="lv2-t">{gi === 0 && <span className="tag assumption">Start here</span>}<b>{g.title}</b></div>
+                  <b className="lv2-v">{Math.abs(g.total) < 1 ? 'no measurable change' : `${g.total >= 0 ? '' : 'costs '}${rupees(Math.abs(g.total))} a year`}</b>
+                  <div className="lv2-s">for {g.items.length} {g.items.length === 1 ? 'duty class' : 'duty classes'} · {g.buses} {g.buses === 1 ? 'bus' : 'buses'}{g.cooling ? ' · needs your cooling system' : ''}</div>
+                  <div className="lv2-bar" aria-hidden="true">{g.items.filter((r) => (r.fleet as number) > 0).map((r) => <i key={r.classId} style={{ flexGrow: r.fleet as number, background: classColor(r.classId) }} title={`${r.className}: ${rupees(r.fleet as number)} a year`} />)}</div>
+                  <ul className="lv2-l">
+                    {g.items.map((r) => (
+                      <li key={r.classId}><i style={{ background: classColor(r.classId) }} /><span>{r.className}<small>{g.title === r.text ? '' : `${r.text} · `}{r.buses} {r.buses === 1 ? 'bus' : 'buses'}</small></span>
+                        <span className="lv2-n"><b>{Math.abs(r.fleet as number) < 1 ? '–' : `${(r.fleet as number) >= 0 ? '' : '−'}${rupees(Math.abs(r.fleet as number))}`}</b><small>{r.months != null ? `${sign(r.months)} months a bus` : ''}</small></span></li>
+                    ))}
+                  </ul>
+                </article>
               ))}
-            </ol>
+            </div>
           }
           head={['Duty class', 'Buses', 'Change', 'Months gained per bus (median)', 'Rupees a year per bus', 'Rupees a year for the class']}
           rows={ranked.map((r) => [r.className, r.buses, r.text, r.months == null ? '–' : sign(r.months), r.perBus == null ? '–' : rupees(r.perBus), rupees(r.fleet as number)])} />
