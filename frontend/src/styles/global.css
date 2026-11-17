@@ -708,3 +708,4 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .pwhy{font-size:13px;color:var(--t2)}.pwhy summary{cursor:pointer;font-weight:600;width:fit-content}.pwhy summary:hover{color:var(--text)}
 .pwhy p,.pwhy ul{margin:8px 0 0}.pwhy ul{padding-left:18px}.pwhy li{margin:4px 0}.pwhy h4{margin:12px 0 0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 .pcard .btn.primary{align-self:stretch}
+.so{max-width:760px}

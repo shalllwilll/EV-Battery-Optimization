@@ -12,7 +12,7 @@ export function ShortOverTime({ rows, years = 10 }: { rows: Row[]; years?: numbe
   const known = rows.filter((r) => r.range && r.range.band !== 'unknown')
   const N = known.length
   const at = (m: number) => known.filter((r) => r.range!.band !== 'covered' && r.range!.months != null && r.range!.months <= m).length
-  const W = 560, H = 230, L = 40, R = 16, T = 24, B = 30
+  const W = 760, H = 190, L = 40, R = 20, T = 22, B = 28
   const top = Math.max(1, N)
   const x = (y: number) => L + ((W - L - R) * y) / years, yy = (v: number) => T + ((H - T - B) * (top - v)) / top
   const pts = Array.from({ length: years * 12 + 1 }, (_, m) => ({ m, v: at(m) }))
