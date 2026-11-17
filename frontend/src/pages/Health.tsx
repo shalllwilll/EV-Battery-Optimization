@@ -112,8 +112,8 @@ export default function Health() {
                 <p className="note">Air temperature from NASA POWER plus an assumed pack heat rise. No thermal-management data exists for buses.</p>
               </div>
               <div className="card c12">
-                <h2>What the model wants you to know</h2><div className="sub">Warnings returned with this result</div>
-                <NotesList notes={buildNotes({ a: p })} />
+                <h2>What the model wants you to know</h2><div className="sub">What changes what you should do is shown; the limits are one click away</div>
+                <NotesList fold notes={buildNotes({ a: p })} />
               </div>
             </div>
           </>

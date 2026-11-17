@@ -1,3 +1,4 @@
+import { Fine } from '../components/Fine'
 import { Async } from '../components/Async'
 import { EvidenceBadge } from '../components/EvidenceBadge'
 import { Insight } from '../components/Insight'
@@ -61,8 +62,10 @@ export default function Replacement() {
                 </div>
                 <div className="row mt"><span>Reached within {scenario.horizon_years} years</span><b>{fmt(within * 100)} % of runs</b></div>
                 <div className="row"><span>Replaced by year {year.toFixed(1)}</span><b>{fmt(atYear(prob, year))} %</b></div>
-                <p className="note">Window = where 10 % to 90 % of the reference runs have reached the line. Choose the percentile that matches how much risk of early failure you can accept.</p>
-                {r.warnings.map((w) => <p className="note" key={w}>{w}</p>)}
+                <Fine count={r.warnings.length + 1}>
+                  <p className="note">Window = where 10 % to 90 % of the reference runs have reached the line. Choose the percentile that matches how much risk of early failure you can accept.</p>
+                  {r.warnings.map((w) => <p className="note" key={w}>{w}</p>)}
+                </Fine>
               </div>
               <div className="card c12">
                 <div className="hd"><div><h2>Detail: share of runs that have reached the line</h2><div className="sub">Cumulative share of reference runs · line at {Math.round(scenario.threshold * 100)}% health</div></div><EvidenceBadge level="derived" /></div>

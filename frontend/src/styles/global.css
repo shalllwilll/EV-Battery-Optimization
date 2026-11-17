@@ -680,3 +680,13 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .fld .l{justify-content:flex-start}
 .fld .l>label,.fld .l>span:first-child{flex:0 1 auto;min-width:0}
 .fld .l .tag{flex:none;width:fit-content;max-width:100%;margin-left:auto}
+
+/* the small print: one quiet line that opens to the full notes */
+.fine{margin-top:12px;border-top:1px solid var(--line2);padding-top:10px}
+.fine>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;width:fit-content;font-size:13px;font-weight:600;color:var(--t2)}
+.fine>summary::-webkit-details-marker{display:none}
+.fine>summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.fine[open]>summary::before{transform:rotate(45deg)}
+.fine>summary:hover{color:var(--text)}
+.fine>summary em{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--t2)}
+.fine-b{margin-top:10px}.fine-b .note:first-child{margin-top:0}

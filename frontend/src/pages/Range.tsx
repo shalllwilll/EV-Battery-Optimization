@@ -1,3 +1,4 @@
+import { Fine } from '../components/Fine'
 import { Async } from '../components/Async'
 import { EvidenceBadge } from '../components/EvidenceBadge'
 import { Insight } from '../components/Insight'
@@ -96,8 +97,8 @@ export default function Range() {
               <table className="tbl mt"><thead><tr><th>Pack age</th><th>Median km</th><th>Cautious km</th></tr></thead><tbody>
                 {p.range.ages_years.map((a) => <tr key={a}><td>{a} years</td><td>{fmt(mean(arr(p.range.range_km_p50[String(a)])))}</td><td>{fmt(mean(arr(p.range.range_km_p10[String(a)])))}</td></tr>)}
               </tbody></table>
-              <p className="note">Usable energy × health ÷ energy use. Air conditioning and seasonal consumption are not modelled, so every month shows the same range. The weather chart is context only: the model does not change range with temperature.</p>
-              {p.range.warnings.map((w) => <p className="note" key={w}>{w}</p>)}
+              <Fine count={p.range.warnings.length + 1}><p className="note">Usable energy × health ÷ energy use. Air conditioning and seasonal consumption are not modelled, so every month shows the same range. The weather chart is context only: the model does not change range with temperature.</p>
+              {p.range.warnings.map((w) => <p className="note" key={w}>{w}</p>)}</Fine>
             </>)
           }}</Async>
         </div>

@@ -1,3 +1,4 @@
+import { Fine } from '../components/Fine'
 import { useState } from 'react'
 import { Async } from '../components/Async'
 import { EvidenceBadge } from '../components/EvidenceBadge'
@@ -101,7 +102,7 @@ export default function Cost() {
                   <div className="row"><span>Pack price</span><b>₹{fmt(((price != null && basePrice != null ? (pack ?? 0) * (price / basePrice) : pack) ?? 0) / 100000, 1)} lakh</b></div>
                   <div className="row"><span>Kilometres until replacement</span><b>{fmt((lifeKm ?? 0) / 1000)} thousand</b></div>
                 </>}
-                {c.warnings.map((w) => <p className="note" key={w}>{w}</p>)}
+                {c.warnings.length > 0 && <Fine count={c.warnings.length}>{c.warnings.map((w) => <p className="note" key={w}>{w}</p>)}</Fine>}
               </div>
               <div className="card c7">
                 <div className="hd"><div><h2>Cost against the replacement line</h2><div className="sub">Replace later and each pack goes further, but the range left at replacement shrinks</div></div><EvidenceBadge level="derived" /></div>
