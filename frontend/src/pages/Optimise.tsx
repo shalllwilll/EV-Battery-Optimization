@@ -11,6 +11,7 @@ import { ReportPanel } from '../components/ReportPanel'
 import { NotesList } from '../components/NotesDrawer'
 import { buildNotes, countAttention } from '../lib/notes'
 import { Dock, DockButton, Drawer, DOCK_PX, Immersive, StatStrip, WIDE_QUERY, useWide, type Stat } from '../components/Overlay'
+import { Fine } from '../components/Fine'
 import { PresetCards } from '../components/PresetCards'
 import { ScenarioPanel } from '../components/ScenarioPanel'
 import { YearScrubber, type CompareLine } from '../components/YearScrubber'
@@ -155,8 +156,12 @@ export default function Optimise() {
 
   const routeSentence = f && (
     <div className={`route${f.base_passes ? '' : ' warn'}`} role="note">
-      <p>{f.plain}</p>
-      <p className="note">{f.rule_applied}</p>
+      <p className="route-h"><i aria-hidden="true" />{f.base_passes ? 'Your route fits' : 'Range is already tight'}
+        <span>{fmt(num(f.base_range_at_replacement_km))} km at replacement · route needs {fmt(num(f.required_range_km))} km</span></p>
+      <Fine label="What this means">
+        <p className="note">{f.plain}</p>
+        <p className="note">{f.rule_applied}</p>
+      </Fine>
     </div>
   )
 
@@ -193,7 +198,7 @@ export default function Optimise() {
         {rec.data
           ? <>
               <PresetCards rec={rec.data} includeConfirm={confirm} appliedId={appliedId} onTry={pick} />
-              {[...rec.data.notes, ...rec.data.warnings].map((n) => <p className="note" key={n}>{n}</p>)}
+              {rec.data.notes.length + rec.data.warnings.length > 0 && <Fine label="Notes on these suggestions" count={rec.data.notes.length + rec.data.warnings.length}>{[...rec.data.notes, ...rec.data.warnings].map((n) => <p className="note" key={n}>{n}</p>)}</Fine>}
             </>
           : rec.error ? <ErrorState error={rec.error} onRetry={() => rec.refetch()} /> : <Skeleton h={260} />}
       </Drawer>

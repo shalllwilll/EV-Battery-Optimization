@@ -2,14 +2,17 @@ import type { PresetResult, RecommendResponse, Stage } from '../api/types'
 import { duplicateOf, leverValue, lifeChange, signed, stageFor } from '../lib/busB'
 import { num } from '../lib/format'
 
-function Tiles({ st }: { st: Stage }) {
+function Outcome({ st }: { st: Stage }) {
   const d = st.delta, life = lifeChange(num(d.months_p50) ?? 0, num(d.months_p10) ?? 0, num(d.months_p90) ?? 0, d.p90_beyond_horizon)
   const cost = num(d.cost_per_km_change), rng = num(d.range_change_km) ?? 0
+  const up = (num(d.months_p50) ?? 0) > 0.05
   return (
-    <div className="tiles">
-      <div><small>Battery life</small><b>{life.headline}</b><span>{life.range}</span></div>
-      <div><small>Battery cost per km</small><b>{cost == null ? '–' : cost === 0 ? 'No change' : `${cost < 0 ? '−' : '+'}₹${Math.abs(cost).toFixed(2)}`}</b><span>{cost == null ? 'enter a battery price' : 'median'}</span></div>
-      <div><small>Range at replacement</small><b>{Math.abs(rng) < 0.5 ? 'Same' : signed(rng, 0, ' km')}</b><span>when the pack is due</span></div>
+    <div className="pout">
+      <div className="pout-m"><b className={up ? 'up' : undefined}>{life.headline}</b><span>battery life · {life.range}</span></div>
+      <div className="pout-c">
+        <span title="Battery cost per km, median">{cost == null ? 'Cost: set a battery price' : cost === 0 ? 'Cost per km: no change' : <>Cost per km <b>{cost < 0 ? '−' : '+'}₹{Math.abs(cost).toFixed(2)}</b></>}</span>
+        <span title="Range when the pack is due for replacement">Range <b>{Math.abs(rng) < 0.5 ? 'unchanged' : signed(rng, 0, ' km')}</b></span>
+      </div>
     </div>
   )
 }
@@ -20,22 +23,26 @@ function Card({ p, stage, dup, applied, onTry }: { p: PresetResult; stage: Stage
       <div className="hd"><div><h3>{p.title}</h3><div className="sub">{p.goal}</div></div>{applied && <span className="tag lab">Shown on Bus B</span>}</div>
       {dup ? <p className="psum">The search found the same best option as <b>{dup.title}</b>, so the advice is identical.</p> : (
         <>
-          <div className="ifa">If you adopt this</div>
-          <p className="psum">{stage.summary}</p>
-          <Tiles st={stage} />
+          <Outcome st={stage} />
           {stage.changes.length > 0 && (
-            <ul className="chg">{stage.changes.map((c) => (
+            <ul className="pchg" aria-label="Changes">{stage.changes.map((c) => (
               <li key={c.lever}>
-                <span>{c.label}: <s>{leverValue(c.lever, c.from_value.value as number, c.unit)}</s> → <b>{leverValue(c.lever, c.to_value.value as number, c.unit)}</b>{c.needs_confirmation && <span className="tag assumption">needs your confirmation</span>}</span>
-                <em>{c.why}</em>
+                <span className="pchg-l">{c.label}</span>
+                <span className="pchg-v"><s>{leverValue(c.lever, c.from_value.value as number, c.unit)}</s> → <b>{leverValue(c.lever, c.to_value.value as number, c.unit)}</b></span>
+                {c.needs_confirmation && <span className="tag assumption">needs your confirmation</span>}
               </li>))}
             </ul>
           )}
-          {!stage.feasible && <p className="note">This option does not meet the route rule, so treat it with care.</p>}
+          {!stage.feasible && <p className="pwarn">Does not meet the route rule. Treat with care.</p>}
+          <details className="pwhy">
+            <summary>Why these changes</summary>
+            <p>{stage.summary}</p>
+            {stage.changes.length > 0 && <ul>{stage.changes.map((c) => <li key={c.lever}><b>{c.label}.</b> {c.why}</li>)}</ul>}
+            {p.rejected.length > 0 && <><h4>Ruled out by the search</h4><ul>{p.rejected.map((r) => <li key={r}>{r}</li>)}</ul></>}
+          </details>
         </>
       )}
-      <button className="btn" onClick={onTry} aria-pressed={applied}>{applied ? 'Shown on Bus B' : 'Try on Bus B'}</button>
-      {!dup && p.rejected.length > 0 && <details><summary>What the search ruled out</summary><ul>{p.rejected.map((r) => <li key={r}>{r}</li>)}</ul></details>}
+      <button className={`btn${applied ? '' : ' primary'}`} onClick={onTry} aria-pressed={applied}>{applied ? 'Shown on Bus B' : 'Try on Bus B'}</button>
     </article>
   )
 }

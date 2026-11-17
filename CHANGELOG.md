@@ -2,6 +2,10 @@
 
 Each entry is a git tag (`git show cp-x.y`). Numbers quoted here are the ones in `engine/artifacts/metrics.json` and `docs/model-card.md`.
 
+## Pick a goal, outcome first (after v1.0.0)
+- Each goal card leads with one big figure (battery life gained, with its 10th to 90th percentile range), one line for cost per km and range, the changes as short "label, old → new" rows, and a full-width **Try on Bus B** button. The explanation, each change's reason and what the search ruled out are behind "Why these changes".
+- The route message is one line ("Range is already tight · 210 km at replacement · route needs 240 km") with the full sentence under "What this means"; the notes at the bottom fold into one line.
+
 ## Small print folded (after v1.0.0)
 - The long notes under Replacement, Range, Cost and Health are now one quiet line ("About these numbers", "Limits and assumptions behind the numbers") with a count, opening on click. On Health, anything that changes what you should do stays in view; the tested-range reasons and assumptions fold away.
 
