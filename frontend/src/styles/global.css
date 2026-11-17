@@ -514,13 +514,13 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .fleet-in input:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
 .fleet-k{display:flex;flex-direction:column;gap:2px}.fleet-k small{font-size:12px;color:var(--t3)}
 .fleet-k b{font:600 22px var(--head)}.fleet-k b span{font:500 13px var(--body);color:var(--t2);margin-left:4px}
-.lab{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:22px;align-items:center}
+.lab:not(.tag){display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:22px;align-items:center}
 .lab-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}.lab-top .play{grid-row:auto;flex:none}
 .lab-lg{flex-wrap:wrap;gap:6px 16px;margin-top:6px}.lab-lg .tk{display:inline-block;width:2px;height:12px;background:#fff;border-radius:1px;vertical-align:-2px}
 .lab-r svg.cf{display:block;width:100%;height:auto}
 .daystrip{margin:12px 0 4px}.daystrip .ds{display:block;width:100%;height:auto}.daystrip .legd{margin-top:6px}
 .tring{display:block;width:100%;max-width:230px;height:auto;margin:10px auto 2px}
-@media (max-width:760px){.lab{grid-template-columns:1fr}}
+@media (max-width:760px){.lab:not(.tag){grid-template-columns:1fr}}
 .hero .play svg{width:14px;height:14px}
 
 .rp{display:flex;flex-direction:column;gap:14px;font-size:14.5px;color:var(--t2);line-height:1.55}.rp p{margin:0}
@@ -673,3 +673,10 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .lv3-s{font-size:12.5px;color:var(--t2)}.lv3-d{margin-top:6px;font-size:13px}.lv3-d summary{cursor:pointer;color:var(--t2);width:fit-content}.lv3-d summary:hover{color:var(--text)}
 .lv3-d ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.lv3-d li{display:flex;justify-content:space-between;gap:12px}.lv3-d small{display:block;color:var(--t2);font-size:12px}
 .tm-seg{margin:12px 0 0}.tm-n em{font-style:normal;color:var(--t2);font-weight:500;margin-left:8px;font-size:12px}
+
+/* field label rows: the label keeps its width, a tag drops below it instead of squeezing it */
+.fld{min-width:0}
+.fld .l{flex-wrap:wrap;row-gap:4px}
+.fld .l{justify-content:flex-start}
+.fld .l>label,.fld .l>span:first-child{flex:0 1 auto;min-width:0}
+.fld .l .tag{flex:none;width:fit-content;max-width:100%;margin-left:auto}

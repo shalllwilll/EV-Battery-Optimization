@@ -2,6 +2,9 @@
 
 Each entry is a git tag (`git show cp-x.y`). Numbers quoted here are the ones in `engine/artifacts/metrics.json` and `docs/model-card.md`.
 
+## Layout fix (after v1.0.0)
+- Tags with the class `lab` ("published rates", "real weather") picked up a grid layout rule of the same name and stretched across the field, squeezing the label above them into a narrow column. The layout rule no longer applies to tags, and field label rows wrap instead of squeezing. No page overflows sideways at desktop or 375 px.
+
 ## Fleet cards simplified (after v1.0.0)
 - **Will each bus still cover its route?** One bar per duty class, split into Short now, Short within 3 years, Short after 3 years and Covered, with one sentence on top. Click a segment to filter the roster. The curves are behind "Show the curves behind this".
 - **Where the battery money goes:** quieter tiles (neutral surface, volt edge for cost per km), a segmented Rank by control, name, share and rupees on each tile.
