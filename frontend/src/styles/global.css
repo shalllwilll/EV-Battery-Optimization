@@ -709,3 +709,31 @@ button,a,summary,label,input[type=range],select{touch-action:manipulation}
 .pwhy p,.pwhy ul{margin:8px 0 0}.pwhy ul{padding-left:18px}.pwhy li{margin:4px 0}.pwhy h4{margin:12px 0 0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 .pcard .btn.primary{align-self:stretch}
 .so{max-width:760px}
+
+/* Overview: open a bus from the fleet (list closed until the toggle is pressed) */
+.fbp{margin:0 0 14px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--s1)}
+.fbp-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;text-align:left;border-radius:var(--r-md);transition:background .15s}
+.fbp-btn:hover{background:var(--s2)}
+.fbp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fbp-k{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.fbp-v{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbp-v b{color:var(--volt);font-weight:700}
+.fbp-s{font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbp-chev{flex:none;width:8px;height:8px;border-right:2px solid var(--t2);border-bottom:2px solid var(--t2);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fbp-btn[aria-expanded=true] .fbp-chev{transform:rotate(-135deg)}
+.fbp-pop{border-top:1px solid var(--line2);padding:10px}
+.fbp-tools{display:grid;gap:8px;margin-bottom:8px}
+.fbp-tools .inp input{padding:9px 12px;font-size:14px}.fbp-tools select.sel{padding:9px 36px 9px 12px;font-size:14px}
+.fbp-list{max-height:min(320px,42vh);overflow-y:auto;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--bg)}
+.fbp-g{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;padding:6px 12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);background:var(--s2);border-bottom:1px solid var(--line2)}
+.fbp-row{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;width:100%;padding:8px 12px;text-align:left;border-bottom:1px solid var(--line2);font-size:14px}
+.fbp-row:last-child{border-bottom:0}
+.fbp-row:hover,.fbp-row:focus-visible{background:var(--s2)}
+.fbp-row b{font-weight:700}.fbp-r{color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbp-m{grid-column:2;font-size:12.5px;color:var(--t3)}
+.fbp-row[aria-current=true]{background:var(--volt2);box-shadow:inset 0 0 0 1px var(--volt)}.fbp-row[aria-current=true] b{color:var(--volt)}
+.fbp-foot,.fbp-none{margin:8px 2px 0;font-size:12.5px;color:var(--t3)}.fbp-none{padding:14px 12px;border:1px dashed var(--line);border-radius:var(--r-sm);color:var(--t2)}
+.fbp-leave{display:block;margin:0 14px 12px;font-size:13px;color:var(--t2)}
+.fbp-empty{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line);border-radius:var(--r-md);font-size:13.5px;color:var(--t2)}.fbp-empty a{color:var(--volt);font-weight:700}
+/* A bus opened from the fleet shows the scope bar above the 3D pages: move the dock, the stat strip and the panels below it */
+@media (min-width:641px){.scope ~ .imm .imm-top{top:164px}.scope ~ .imm .drawer:not(.fixed){top:212px}}
+@media (max-width:640px){.scope ~ .imm .imm-top{top:196px}}
