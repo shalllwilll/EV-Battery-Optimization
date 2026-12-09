@@ -31,4 +31,35 @@ describe('Powertrain Lab', () => {
     expect(within(panel).getByText(/small assumed model, not measured on a bus/)).toBeInTheDocument()
     expect(within(panel).getByText(/NREL-based engine/)).toBeInTheDocument()
   })
+
+  it('shows each optimisation\'s changes in a dropdown inside its card, and ticks them as they apply', async () => {
+    mockApi(); renderApp('/lab')
+    await userEvent.click(await screen.findByRole('button', { name: 'Optimise' }))
+    const panel = await screen.findByRole('complementary', { name: 'Optimise the bus' })
+    const drop = within(panel).getAllByRole('button', { name: /What changes/ })[0]
+    expect(drop).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(drop)
+    expect(drop).toHaveAttribute('aria-expanded', 'true')
+    const list = within(panel).getByRole('list', { name: 'Changes in Efficiency Drive' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(list).getByText('Inverter power stage')).toBeInTheDocument()
+    expect(within(list).getAllByLabelText('Not applied')).toHaveLength(5)
+  })
+
+  it('names every part in the What is what panel and explains the colours', async () => {
+    mockApi(); renderApp('/lab')
+    await userEvent.click(await screen.findByRole('button', { name: 'Parts' }))
+    const panel = await screen.findByRole('complementary', { name: 'What is what' })
+    for (const n of ['Electric motor', 'Inverter', 'Brake discs', 'Battery', 'Cooling loop', 'Software controller']) expect(within(panel).getByText(n)).toBeInTheDocument()
+    expect(within(panel).getByRole('list', { name: 'Colour key' })).toBeInTheDocument()
+  })
+
+  it('shows where the energy goes in plain words, and the view choices', async () => {
+    mockApi(); renderApp('/lab')
+    expect(await screen.findByRole('group', { name: 'View' })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Energy' }))
+    const panel = await screen.findByRole('complementary', { name: 'Where the energy goes' })
+    expect(within(panel).getByText('Moves the bus')).toBeInTheDocument()
+    expect(within(panel).getByText('Motor heat')).toBeInTheDocument()
+  })
 })
