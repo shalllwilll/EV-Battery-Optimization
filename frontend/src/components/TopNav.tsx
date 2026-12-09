@@ -8,6 +8,7 @@ export const ROUTES = [
   { to: '/fleet', label: 'Fleet', zone: 0 },
   { to: '/', label: 'Overview', zone: 1 }, { to: '/health', label: 'Health', zone: 1 }, { to: '/replacement', label: 'Replacement', zone: 1 },
   { to: '/range', label: 'Range', zone: 1 }, { to: '/cost', label: 'Cost', zone: 1 }, { to: '/optimise', label: 'Optimise', zone: 1 },
+  { to: '/lab', label: 'Lab', zone: 1 },
   { to: '/evidence', label: 'Evidence', zone: 2 },
 ]
 
