@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FIX } from '../test/utils'
 import type { Scenario } from '../api/types'
-import { applyPreset, energyPerKm, meanMotorEta, motorEta, opPoints, PRESETS, verdict, type PresetId } from './powertrain'
+import { applyPreset, energySplit, energyPerKm, meanMotorEta, motorEta, opPoints, PRESETS, verdict, type PresetId } from './powertrain'
 
 const s = (FIX.presets.presets[0] as unknown as { scenario: Scenario }).scenario
 const ids: PresetId[] = ['efficiency', 'guardian', 'co']
@@ -70,6 +70,16 @@ describe('powertrain model (illustrative)', () => {
 
   it('scales with the energy use it is given', () => {
     expect(energyPerKm(1.0, { motorMean: 1, inverterEta: 1, regenCapture: 0, regenBlend: 0, auxScale: 1, speedFactor: 1, packEta: 1 })).toBeGreaterThan(0)
+  })
+
+  it('splits the energy so that wheels plus losses minus regeneration equals the energy per km, for every preset', () => {
+    for (const id of ['base', ...ids] as const) {
+      const sp = energySplit(s.kwh_per_km, id), o = applyPreset(s, id)
+      expect(sp.wheels + sp.motor + sp.inverter + sp.gear + sp.pack + sp.aux - sp.regen).toBeCloseTo(o.kwhPerKm, 9)
+    }
+    const a = energySplit(1.2, 'base'), b = energySplit(1.2, 'efficiency')
+    expect(b.motor + b.inverter).toBeLessThan(a.motor + a.inverter)
+    expect(b.regen).toBeGreaterThan(a.regen)
   })
 
   it('words the verdict from real outputs only', () => {

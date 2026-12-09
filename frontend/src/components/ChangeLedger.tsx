@@ -14,7 +14,7 @@ export function ChangeLedger({ changes, done }: { changes: Change[]; done: numbe
           <li key={`${c.subsystem}-${c.parameter}`} className={i < done ? 'on' : ''}>
             <span className={`kind ${c.kind}`}>{KIND_LABEL[c.kind]}</span>
             <b>{c.parameter}</b>
-            <span className="chg"><s>{c.from}</s> → <em>{c.to}</em></span>
+            <span className="cv"><s>{c.from}</s> → <em>{c.to}</em></span>
             <small>{c.effect}</small>
             <i className="tick" aria-label={i < done ? 'Applied' : 'Waiting'} />
           </li>

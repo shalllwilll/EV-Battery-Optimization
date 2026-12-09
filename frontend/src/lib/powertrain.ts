@@ -71,6 +71,26 @@ const PARAMS: Record<PresetId, Params> = {
   co:         { motorMean: meanMotorEta(1), inverterEta: 0.980, regenCapture: 0.62, regenBlend: 0.84, auxScale: 0.93, speedFactor: 0.98, packEta: 0.975 },
 }
 
+export type Split = { wheels: number; motor: number; inverter: number; gear: number; pack: number; aux: number; regen: number }
+export const SPLIT_KEYS: { key: Exclude<keyof Split, 'regen'>; label: string; help: string }[] = [
+  { key: 'wheels', label: 'Moves the bus', help: 'Energy that reaches the wheels' },
+  { key: 'motor', label: 'Motor heat', help: 'Lost as heat in the motor windings and magnets' },
+  { key: 'inverter', label: 'Inverter heat', help: 'Lost switching the battery power into motor power' },
+  { key: 'gear', label: 'Gearbox friction', help: 'Lost in the gear and driveshaft' },
+  { key: 'pack', label: 'Battery heat', help: 'Lost as heat inside the battery' },
+  { key: 'aux', label: 'Air conditioning and pumps', help: 'Cabin cooling, pumps and electronics' },
+]
+/** Where each kilometre's energy goes, in kWh per km taken from the pack, and how much braking gives back. Same chain and numbers as `energyPerKm`, so wheels + losses - regen = energy per km. */
+export function energySplit(e0: number, id: PresetId | 'base'): Split {
+  const p = id === 'base' ? STOCK : PARAMS[id]
+  const aux = BASE.auxShare * e0
+  const w = (e0 - aux) / (1 / (drive(STOCK) * STOCK.packEta) - BASE.brakeShare * STOCK.regenCapture * STOCK.packEta)
+  const ws = w * p.speedFactor
+  const g = BASE.gearEta, m = p.motorMean, i = p.inverterEta, k = p.packEta
+  const a = ws, b = a / g, c = b / m, d = c / i, e = d / k
+  return { wheels: a, gear: b - a, motor: c - b, inverter: d - c, pack: e - d, aux: aux * p.auxScale, regen: BASE.brakeShare * ws * p.regenCapture * k }
+}
+
 export type PresetDef = { id: PresetId; title: string; promise: string; tag: string; blurb: string }
 export const PRESETS: PresetDef[] = [
   { id: 'efficiency', title: 'Efficiency Drive', tag: 'Motor and regeneration', promise: 'Waste less energy between the pack and the road.', blurb: 'Retunes the motor control map, raises regeneration and swaps the inverter, so less energy is lost and more comes back when braking.' },
@@ -171,4 +191,3 @@ export function verdict(parts: { energyPct: number; lifeYears: number | null; ru
 }
 
 /** Values the efficiency map draws, so the picture and the model use the same function. */
-export const MAP_STEPS = 24
